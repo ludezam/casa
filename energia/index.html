@@ -31,6 +31,7 @@
     <section class="stats" aria-label="Resumo de consumo">
       <article class="stat-card stat-primary"><div class="stat-label">Consumo no período <span class="metric-icon">↗</span></div><div class="stat-value"><span id="periodConsumption">—</span><small>kWh</small></div><div id="periodCaption" class="stat-note">Registre sua primeira leitura para começar</div></article>
       <article class="stat-card"><div class="stat-label">Média semanal <span class="metric-icon">◷</span></div><div class="stat-value"><span id="weeklyAverage">—</span><small>kWh</small></div><div class="stat-note">Com base nas semanas registradas</div></article>
+      <article class="stat-card"><div class="stat-label">Média diária <span class="metric-icon">◴</span></div><div class="stat-value"><span id="dailyAverage">—</span><small>kWh/dia</small></div><div id="dailyAverageCaption" class="stat-note">Com base nas duas últimas leituras</div></article>
       <article class="stat-card"><div class="stat-label">Última leitura <span class="metric-icon">⌁</span></div><div class="stat-value stat-date" id="lastReading">—</div><div class="stat-note" id="lastReadingNote">Ainda sem leituras</div></article>
     </section>
 
@@ -40,9 +41,13 @@
         <div id="chart" class="chart" role="img" aria-label="Gráfico do consumo semanal"><div class="empty-chart"><span>⌁</span><p>Seu gráfico aparece aqui<br>depois da primeira leitura.</p></div></div>
         <div class="chart-footer"><span><i class="legend-dot"></i> Consumo semanal</span><span id="chartRange"></span></div>
       </article>
+    </section>
 
-      <article class="panel form-panel">
-        <div class="panel-heading"><div><p class="eyebrow">NOVO REGISTRO</p><h2>Adicionar leitura</h2></div><span class="form-icon">＋</span></div>
+    <button id="openReadingDialog" class="button button-primary floating-register" type="button"><span aria-hidden="true">＋</span> Registrar</button>
+
+    <dialog id="readingDialog" class="reading-dialog" aria-labelledby="readingDialogTitle">
+      <article class="panel form-panel dialog-panel">
+        <div class="panel-heading"><div><p class="eyebrow">NOVO REGISTRO</p><h2 id="readingDialogTitle">Adicionar leitura</h2></div><button id="closeReadingDialog" class="dialog-close" type="button" aria-label="Fechar janela">×</button></div>
         <form id="readingForm">
           <label class="field-label" for="readingDate">Data da leitura</label>
           <input id="readingDate" name="date" type="date" required>
@@ -55,7 +60,7 @@
           <p id="formMessage" class="form-message" role="status"></p>
         </form>
       </article>
-    </section>
+    </dialog>
 
     <section class="panel history-panel">
       <div class="panel-heading history-heading"><div><p class="eyebrow">REGISTROS</p><h2>Histórico de leituras</h2></div><button id="exportButton" class="text-button" type="button">Exportar CSV <span>↓</span></button></div>

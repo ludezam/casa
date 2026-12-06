@@ -4,7 +4,7 @@ PWA para registrar leituras semanais do medidor, calcular o consumo entre leitur
 
 ## Abrir no Windows
 
-Abra o site no Microsoft Edge ou Google Chrome no Windows. Clique em **Criar arquivo** e escolha a pasta do OneDrive no computador (por exemplo, `OneDrive\Documentos`). O app cria `consumo-de-energia.csv` nessa pasta e grava nele quando você adiciona ou exclui uma leitura. O OneDrive sincroniza o arquivo normalmente. Na próxima vez, clique em **Abrir arquivo** e escolha o mesmo CSV; se o navegador mantiver a permissão, o app também o reabre automaticamente.
+Abra o site no Microsoft Edge ou Google Chrome no Windows. Clique em **Criar arquivo** e escolha a pasta do OneDrive no computador (por exemplo, `OneDrive\Documentos`). O app cria `consumo-de-energia.csv` nessa pasta e grava nele quando você adiciona ou exclui uma leitura. Use o botão flutuante **＋ Registrar** para abrir o formulário de nova leitura. O OneDrive sincroniza o arquivo normalmente. Na próxima vez, clique em **Abrir arquivo** e escolha o mesmo CSV; se o navegador mantiver a permissão, o app também o reabre automaticamente.
 
 No celular, abra esse CSV pelo app do OneDrive ou Excel, conectado à mesma conta, para consultar as leituras. O navegador do celular não carrega automaticamente o CSV no painel do site; o painel com gráficos usa os dados do navegador em que o arquivo foi aberto.
 
@@ -20,6 +20,8 @@ Para testar localmente, rode `py -m http.server 8000` nesta pasta e abra `http:/
 
 - Cada registro guarda a data, a leitura acumulada em kWh e uma observação opcional.
 - O consumo de um intervalo é a diferença entre duas leituras consecutivas. O cartão de média converte os intervalos para uma média equivalente de 7 dias.
+- A média diária usa a diferença entre as duas leituras mais recentes dividida pelos dias entre elas.
+- Em **Últimos 30 dias**, o consumo aparece como medido quando há leituras exatamente na data inicial e na data atual. Caso contrário, o app projeta 30 dias usando a média diária recente e identifica o valor como projeção.
 - O primeiro registro não produz consumo, pois ainda não há leitura anterior para comparação.
 - A interface não estima valores da conta nem créditos da Flora.
 

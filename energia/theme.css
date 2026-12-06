@@ -32,4 +32,6 @@ body.dark .consumption-pill{background:#2a3b2d;color:#a7d28f}
 body.dark .empty-row td,body.dark .empty-chart{color:#89998e}
 body.dark .form-icon{background:#2b3a2e;color:#a4cc80}
 body.dark .text-button{color:#a9cf91}
+body.dark .dialog-close{background:#26332b;color:#b8c8bc}
+body.dark .dialog-close:hover{background:#344338;color:#e2ece5}
 @media(max-width:760px){.theme-button{gap:0;padding:9px 10px}.theme-button .theme-label{display:none}}

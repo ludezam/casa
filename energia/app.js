@@ -28,21 +28,38 @@
   function fmtNumber(n, digits=1) { return new Intl.NumberFormat('pt-BR',{minimumFractionDigits:digits,maximumFractionDigits:digits}).format(n); }
   function sorted() { return [...readings].sort((a,b) => a.date.localeCompare(b.date)); }
   function withConsumption() { return sorted().map((r,i,a) => ({...r, consumption:i ? r.value-a[i-1].value : null, days:i ? Math.max(1,Math.round((dateValue(r.date)-dateValue(a[i-1].date))/86400000)) : null})); }
+  function latestDailyAverage(rows) { const last=rows.at(-1); return last?.consumption===null||!last?null:last.consumption/last.days; }
   function selectedRows() {
-    const rows=withConsumption(), days=$('periodSelect').value==='all'?Infinity:Number($('periodSelect').value), cutoff=new Date(); cutoff.setDate(cutoff.getDate()-days);
-    return rows.filter(r=>days===Infinity||dateValue(r.date)>=cutoff);
+    const rows=withConsumption(),days=$('periodSelect').value==='all'?Infinity:Number($('periodSelect').value);
+    if(days===Infinity)return rows;
+    const cutoffDate=dateValue(dateKey(new Date()));cutoffDate.setDate(cutoffDate.getDate()-days);const cutoff=dateKey(cutoffDate),today=dateKey(new Date());
+    return rows.filter(r=>r.date>=cutoff&&r.date<=today).map((r,i)=>i===0?{...r,consumption:null,days:null}:r);
+  }
+  function periodSummary(rows) {
+    const selection=$('periodSelect').value,visible=selectedRows();
+    if(selection==='30'){
+      const today=dateKey(new Date()),startDate=dateValue(today);startDate.setDate(startDate.getDate()-30);const start=dateKey(startDate);
+      const startReading=rows.find(r=>r.date===start),endReading=rows.find(r=>r.date===today);
+      if(startReading&&endReading)return{visible,value:endReading.value-startReading.value,caption:`Medido pelas leituras de ${fmtDate(start)} a ${fmtDate(today)}`};
+      const daily=latestDailyAverage(rows);
+      if(daily!==null)return{visible,value:daily*30,caption:`Projeção para 30 dias · média recente de ${fmtNumber(daily,2)} kWh/dia`};
+      return{visible,value:null,caption:rows.length<2?'Registre duas leituras para projetar o consumo':'Não há média diária disponível para projetar'};
+    }
+    const intervals=visible.filter(r=>r.consumption!==null),value=intervals.reduce((sum,r)=>sum+r.consumption,0);
+    return{visible,value:intervals.length?value:null,caption:intervals.length?`${intervals.length} intervalo${intervals.length>1?'s':''} medido${intervals.length>1?'s':''}`:'Registre mais leituras para ver o consumo'};
   }
   function render() {
-    const rows=withConsumption(), visible=selectedRows();
-    const total=visible.reduce((sum,r)=>sum+(r.consumption||0),0);
-    $('periodConsumption').textContent=visible.length>1?fmtNumber(total):'—';
-    $('periodCaption').textContent=visible.length>1?`${visible.length-1} intervalo${visible.length>2?'s':''} entre leituras`:'Registre mais uma leitura para ver o consumo';
+    const rows=withConsumption(),summary=periodSummary(rows);
+    $('periodConsumption').textContent=summary.value===null?'—':fmtNumber(summary.value);
+    $('periodCaption').textContent=summary.caption;
     const avg=rows.filter(r=>r.consumption!==null).map(r=>r.consumption*7/r.days);
     $('weeklyAverage').textContent=avg.length?fmtNumber(avg.reduce((a,b)=>a+b,0)/avg.length):'—';
-    const latest=rows.at(-1);
+    const daily=latestDailyAverage(rows),previous=rows.at(-2),latest=rows.at(-1);
+    $('dailyAverage').textContent=daily===null?'—':fmtNumber(daily,2);
+    $('dailyAverageCaption').textContent=daily===null?'Registre duas leituras para calcular':`Último intervalo · ${fmtDate(previous.date,{day:'2-digit',month:'short'})} a ${fmtDate(latest.date,{day:'2-digit',month:'short'})} (${latest.days} dias)`;
     $('lastReading').textContent=latest?fmtDate(latest.date,{day:'2-digit',month:'short'}):'—';
     $('lastReadingNote').textContent=latest?`${fmtNumber(latest.value,2)} kWh no medidor`:'Ainda sem leituras';
-    renderTable(rows); renderChart(visible);
+    renderTable(rows); renderChart(summary.visible);
   }
   function renderTable(rows) {
     const body=$('readingRows');
@@ -80,7 +97,7 @@
     return rows.slice(1).map((r,i)=>{const date=(r[0]||'').trim(),value=Number((r[1]||'').trim().replace(',','.')),note=noteIndex>=0?(r[noteIndex]||''):r.slice(2).join(';');if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(value)||value<0)throw Error(`Confira a data e a leitura da linha ${i+2}.`);return{id:date,date,value,note};}).sort((a,b)=>a.date.localeCompare(b.date));
   }
   async function writeDataFile(){if(!fileHandle)return false;const permission=await fileHandle.queryPermission({mode:'readwrite'});if(permission!=='granted')throw Error('Autorize novamente o acesso ao arquivo com “Abrir arquivo”.');const writable=await fileHandle.createWritable();await writable.write(readingsCsv());await writable.close();return true;}
-  async function persistChanges(){saveLocal();render();if(fileHandle){try{await writeDataFile();setStatus(fileHandle.name,true);}catch(error){setStatus('Arquivo não atualizado',false);notify(error.message||'Não foi possível gravar no arquivo.');}}}
+  async function persistChanges(){saveLocal();render();if(!fileHandle)return false;try{await writeDataFile();setStatus(fileHandle.name,true);return true;}catch(error){setStatus('Arquivo não atualizado',false);notify(error.message||'Não foi possível gravar no arquivo.');return false;}}
   function removeReading(id){readings=readings.filter(r=>r.id!==id);persistChanges();}
   function downloadCsv(){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([readingsCsv()],{type:'text/csv;charset=utf-8'}));a.href=url;a.download='consumo-de-energia.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function openFileFallback(){const input=document.createElement('input');input.type='file';input.accept='.csv,text/csv';input.addEventListener('change',async()=>{const file=input.files?.[0];if(!file)return;try{readings=parseCsv(await file.text());saveLocal();fileHandle=null;await clearSavedHandle();render();setStatus(`${file.name} (somente leitura)`,false);notify('Arquivo importado. Exporte o CSV para salvar alterações.');}catch(error){notify(error.message||'Não foi possível abrir o arquivo.');}});input.click();}
@@ -99,12 +116,15 @@
   $('readingDate').value=dateKey(new Date());
   setTheme(localStorage.getItem(THEME_KEY) || 'light');
   $('themeButton').addEventListener('click',()=>setTheme(document.body.classList.contains('dark')?'light':'dark'));
+  $('openReadingDialog').addEventListener('click',()=>{ $('readingDate').value=dateKey(new Date());$('formMessage').textContent='';$('formMessage').classList.remove('error');$('readingDialog').showModal(); });
+  $('closeReadingDialog').addEventListener('click',()=>$('readingDialog').close());
+  $('readingDialog').addEventListener('click',e=>{if(e.target===$('readingDialog'))$('readingDialog').close();});
   $('readingForm').addEventListener('submit',async e=>{
     e.preventDefault();const date=$('readingDate').value,value=Number($('readingValue').value),note=$('readingNote').value.trim();
     if(readings.some(r=>r.date===date)){ $('formMessage').textContent='Já existe uma leitura nessa data.';$('formMessage').classList.add('error');return; }
     const previous=sorted().at(-1);if(previous&&value<previous.value){$('formMessage').textContent='A leitura precisa ser maior que a anterior.';$('formMessage').classList.add('error');return;}
-    readings.push({id:date,date,value,note});await persistChanges();e.target.reset();$('readingDate').value=dateKey(new Date());$('formMessage').classList.remove('error');$('formMessage').textContent='Leitura salva.';setTimeout(()=>$('formMessage').textContent='',2500);
-    if(fileHandle)notify('Leitura salva no arquivo.');
+    readings.push({id:date,date,value,note});const savedToFile=await persistChanges();e.target.reset();$('readingDialog').close();$('readingDate').value=dateKey(new Date());$('formMessage').classList.remove('error');$('formMessage').textContent='Leitura salva.';setTimeout(()=>$('formMessage').textContent='',2500);
+    notify(savedToFile?'Leitura salva no arquivo.':fileHandle?'Leitura salva neste dispositivo; confira o acesso ao arquivo.':'Leitura salva neste dispositivo.');
   });
   $('periodSelect').addEventListener('change',render);
   $('exportButton').addEventListener('click',()=>{if(!readings.length){notify('Adicione uma leitura antes de exportar.');return;}downloadCsv();});
