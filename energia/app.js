@@ -6,6 +6,7 @@
   let readings = loadLocal();
   let fileHandle = null;
   let toastTimer;
+  let chartRows = [];
 
   function loadLocal() {
     try { const data = JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); return Array.isArray(data) ? data : []; }
@@ -72,9 +73,9 @@
     body.querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',()=>removeReading(btn.dataset.delete)));
   }
   function renderChart(rows) {
-    const el=$('chart'), points=rows.filter(r=>r.consumption!==null);
+    const el=$('chart');chartRows=rows;const points=rows.filter(r=>r.consumption!==null);
     if(!points.length){el.innerHTML='<div class="empty-chart"><span>⌁</span><p>Seu gráfico aparece aqui<br>depois da primeira leitura.</p></div>';$('chartRange').textContent='';return;}
-    const data=points.slice(-9), max=Math.max(...data.map(p=>p.consumption),1), w=620,h=210,pad={l:34,r:13,t:20,b:29}, iw=w-pad.l-pad.r,ih=h-pad.t-pad.b;
+    const data=points.slice(-9), max=Math.max(...data.map(p=>p.consumption),1), w=Math.max(el.clientWidth,280),h=Math.max(el.clientHeight,180),pad={l:34,r:13,t:20,b:29}, iw=w-pad.l-pad.r,ih=h-pad.t-pad.b;
     const x=i=>pad.l+(data.length===1?iw/2:i*iw/(data.length-1)), y=v=>pad.t+ih-v/max*ih;
     const line=data.map((p,i)=>`${i?'L':'M'} ${x(i)} ${y(p.consumption)}`).join(' '), area=`${line} L ${x(data.length-1)} ${pad.t+ih} L ${x(0)} ${pad.t+ih} Z`;
     const guides=[0,.5,1].map(v=>`<line x1="${pad.l}" y1="${pad.t+ih-v*ih}" x2="${w-pad.r}" y2="${pad.t+ih-v*ih}" stroke="#edf0ec" stroke-dasharray="3 4"/><text x="0" y="${pad.t+ih-v*ih+3}" fill="#a5aea7" font-size="9">${fmtNumber(max*v,0)}</text>`).join('');
@@ -131,6 +132,7 @@
   $('openDataButton').addEventListener('click',()=>chooseFile(true));
   $('createDataButton').addEventListener('click',()=>chooseFile(false));
   render();
+  if('ResizeObserver'in window){let chartWidth=0;new ResizeObserver(entries=>{const width=Math.round(entries[0].contentRect.width);if(width!==chartWidth){chartWidth=width;renderChart(chartRows);}}).observe($('chart'));}
   if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
   restoreFileHandle();
 })();
