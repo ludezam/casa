@@ -1,11 +1,10 @@
 (() => {
   const STORE_KEY = 'energia-em-casa.readings.v1';
-  const REMOTE_FILE = 'consumo-semanal.json';
+  const FILE_DB = 'energia-em-casa.files.v1';
   const THEME_KEY = 'energia-em-casa.theme.v1';
   const $ = (id) => document.getElementById(id);
   let readings = loadLocal();
-  let msalApp = null;
-  let account = null;
+  let fileHandle = null;
   let toastTimer;
 
   function loadLocal() {
@@ -69,8 +68,34 @@
   }
   function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function notify(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2800);}
-  function setStatus(message,connected=false){$('syncStatus').innerHTML=`<i></i> ${message}`;$('syncStatus').classList.toggle('connected',connected);$('footerSync').textContent=connected?'· Sincronizado com o OneDrive.':'· Os dados ficam neste dispositivo.';}
-  function removeReading(id){readings=readings.filter(r=>r.id!==id);saveLocal();render();if(account) syncCloud(true).catch(()=>setStatus('Falha na sincronização',false));}
+  function setStatus(message,connected=false){$('syncStatus').innerHTML=`<i></i> ${escapeHtml(message)}`;$('syncStatus').classList.toggle('connected',connected);$('footerSync').textContent=connected?'· Arquivo atualizado; o OneDrive sincroniza pela pasta escolhida.':'· Os dados ficam neste dispositivo.';}
+  function csvCell(value){return `"${String(value??'').replaceAll('"','""')}"`;}
+  function readingsCsv(){return '\uFEFF'+[['Data','Leitura do medidor (kWh)','Observação'],...sorted().map(r=>[r.date,r.value,r.note||''])].map(row=>row.map(csvCell).join(';')).join('\r\n')+'\r\n';}
+  function parseCsv(text){
+    const input=text.replace(/^\uFEFF/,'');const rows=[];let row=[],field='',quoted=false;
+    for(let i=0;i<input.length;i++){const c=input[i];if(quoted){if(c==='"'&&input[i+1]==='"'){field+='"';i++;}else if(c==='"')quoted=false;else field+=c;}else if(c==='"')quoted=true;else if(c===';'){row.push(field);field='';}else if(c==='\n'||c==='\r'){if(c==='\r'&&input[i+1]==='\n')i++;row.push(field);if(row.some(v=>v!==''))rows.push(row);row=[];field='';}else field+=c;}
+    if(quoted)throw Error('O CSV tem aspas sem fechamento.');if(field!==''||row.length){row.push(field);if(row.some(v=>v!==''))rows.push(row);}
+    if(!rows.length||rows[0][0]?.trim().toLocaleLowerCase('pt-BR')!=='data')throw Error('O arquivo não parece ser um CSV do Energia em Casa.');
+    const noteIndex=rows[0].findIndex(h=>h.trim().toLocaleLowerCase('pt-BR')==='observação');
+    return rows.slice(1).map((r,i)=>{const date=(r[0]||'').trim(),value=Number((r[1]||'').trim().replace(',','.')),note=noteIndex>=0?(r[noteIndex]||''):r.slice(2).join(';');if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(value)||value<0)throw Error(`Confira a data e a leitura da linha ${i+2}.`);return{id:date,date,value,note};}).sort((a,b)=>a.date.localeCompare(b.date));
+  }
+  async function writeDataFile(){if(!fileHandle)return false;const permission=await fileHandle.queryPermission({mode:'readwrite'});if(permission!=='granted')throw Error('Autorize novamente o acesso ao arquivo com “Abrir arquivo”.');const writable=await fileHandle.createWritable();await writable.write(readingsCsv());await writable.close();return true;}
+  async function persistChanges(){saveLocal();render();if(fileHandle){try{await writeDataFile();setStatus(fileHandle.name,true);}catch(error){setStatus('Arquivo não atualizado',false);notify(error.message||'Não foi possível gravar no arquivo.');}}}
+  function removeReading(id){readings=readings.filter(r=>r.id!==id);persistChanges();}
+  function downloadCsv(){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([readingsCsv()],{type:'text/csv;charset=utf-8'}));a.href=url;a.download='consumo-de-energia.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  function openFileFallback(){const input=document.createElement('input');input.type='file';input.accept='.csv,text/csv';input.addEventListener('change',async()=>{const file=input.files?.[0];if(!file)return;try{readings=parseCsv(await file.text());saveLocal();fileHandle=null;await clearSavedHandle();render();setStatus(`${file.name} (somente leitura)`,false);notify('Arquivo importado. Exporte o CSV para salvar alterações.');}catch(error){notify(error.message||'Não foi possível abrir o arquivo.');}});input.click();}
+  function downloadFallback(){downloadCsv();notify('CSV baixado. Escolha a pasta do OneDrive para salvá-lo.');}
+  async function saveHandle(handle){const db=await openFileDb();return new Promise((resolve,reject)=>{const tx=db.transaction('handles','readwrite');tx.objectStore('handles').put(handle,'data');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});}
+  async function clearSavedHandle(){const db=await openFileDb();return new Promise((resolve,reject)=>{const tx=db.transaction('handles','readwrite');tx.objectStore('handles').delete('data');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});}
+  function openFileDb(){return new Promise((resolve,reject)=>{const request=indexedDB.open(FILE_DB,1);request.onupgradeneeded=()=>request.result.createObjectStore('handles');request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
+  async function restoreFileHandle(){try{const db=await openFileDb(),handle=await new Promise((resolve,reject)=>{const tx=db.transaction('handles','readonly'),request=tx.objectStore('handles').get('data');request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error);});if(!handle)return;fileHandle=handle;if(await handle.queryPermission({mode:'readwrite'})==='granted'){readings=parseCsv(await(await handle.getFile()).text());saveLocal();render();setStatus(handle.name,true);}else setStatus(`Arquivo salvo: ${handle.name} · clique em Abrir arquivo`,false);}catch(error){console.warn('Não foi possível restaurar o arquivo escolhido.',error);fileHandle=null;}}
+  async function chooseFile(open){
+    if(!window.showOpenFilePicker||!window.showSaveFilePicker){open?openFileFallback():downloadFallback();return;}
+    try{
+      if(open){const [handle]=await window.showOpenFilePicker({multiple:false,types:[{description:'CSV de consumo de energia',accept:{'text/csv':['.csv']}}]});if(await handle.requestPermission({mode:'readwrite'})!=='granted')throw Error('Permissão de gravação não concedida.');const imported=parseCsv(await(await handle.getFile()).text());readings=imported;fileHandle=handle;saveLocal();await saveHandle(handle);render();setStatus(handle.name,true);notify('Arquivo aberto. Novas leituras serão salvas nele.');}
+      else{const handle=await window.showSaveFilePicker({suggestedName:'consumo-de-energia.csv',types:[{description:'CSV de consumo de energia',accept:{'text/csv':['.csv']}}]});if(await handle.requestPermission({mode:'readwrite'})!=='granted')throw Error('Permissão de gravação não concedida.');fileHandle=handle;await saveHandle(handle);await writeDataFile();setStatus(handle.name,true);notify('Arquivo criado. O OneDrive sincronizará pela pasta escolhida.');}
+    }catch(error){if(error.name!=='AbortError'){console.error(error);notify(error.message||'Não foi possível acessar o arquivo.');}}
+  }
   $('readingDate').value=dateKey(new Date());
   setTheme(localStorage.getItem(THEME_KEY) || 'light');
   $('themeButton').addEventListener('click',()=>setTheme(document.body.classList.contains('dark')?'light':'dark'));
@@ -78,35 +103,14 @@
     e.preventDefault();const date=$('readingDate').value,value=Number($('readingValue').value),note=$('readingNote').value.trim();
     if(readings.some(r=>r.date===date)){ $('formMessage').textContent='Já existe uma leitura nessa data.';$('formMessage').classList.add('error');return; }
     const previous=sorted().at(-1);if(previous&&value<previous.value){$('formMessage').textContent='A leitura precisa ser maior que a anterior.';$('formMessage').classList.add('error');return;}
-    readings.push({id:crypto.randomUUID(),date,value,note});saveLocal();render();e.target.reset();$('readingDate').value=dateKey(new Date());$('formMessage').classList.remove('error');$('formMessage').textContent='Leitura salva.';setTimeout(()=>$('formMessage').textContent='',2500);
-    if(account){try{await syncCloud();notify('Leitura salva e sincronizada.');}catch{notify('Salva neste dispositivo; sincronização pendente.');}}
+    readings.push({id:date,date,value,note});await persistChanges();e.target.reset();$('readingDate').value=dateKey(new Date());$('formMessage').classList.remove('error');$('formMessage').textContent='Leitura salva.';setTimeout(()=>$('formMessage').textContent='',2500);
+    if(fileHandle)notify('Leitura salva no arquivo.');
   });
   $('periodSelect').addEventListener('change',render);
-  $('exportButton').addEventListener('click',()=>{if(!readings.length){notify('Adicione uma leitura antes de exportar.');return;}const lines=[['Data','Leitura do medidor (kWh)','Consumo desde anterior (kWh)','Observação'],...withConsumption().map(r=>[r.date,r.value,r.consumption===null?'':r.consumption,r.note||''])];const csv='\uFEFF'+lines.map(row=>row.map(v=>`"${String(v).replaceAll('"','""')}"`).join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='consumo-de-energia.csv';a.click();URL.revokeObjectURL(a.href);});
-
-  function graphReady(){return !!(window.APP_CONFIG?.microsoftClientId&&window.msal?.PublicClientApplication);}
-  async function initMicrosoft(){
-    if(!graphReady())return null;
-    msalApp=new msal.PublicClientApplication({auth:{clientId:window.APP_CONFIG.microsoftClientId,authority:'https://login.microsoftonline.com/consumers',redirectUri:location.origin+location.pathname},cache:{cacheLocation:'localStorage'}});
-    await msalApp.initialize();const result=await msalApp.handleRedirectPromise();account=result?.account||msalApp.getAllAccounts()[0]||null;
-    if(account){msalApp.setActiveAccount(account);await syncCloud();}
-    return msalApp;
-  }
-  async function graphToken(interactive=false){const request={scopes:['Files.ReadWrite.AppFolder'],account};try{return (await msalApp.acquireTokenSilent(request)).accessToken;}catch(e){if(interactive)return (await msalApp.acquireTokenPopup(request)).accessToken;throw e;}}
-  async function syncCloud(forceLocal=false){
-    if(!account||!msalApp)return;setStatus('Sincronizando…',false);const token=await graphToken(false),url=`https://graph.microsoft.com/v1.0/me/drive/special/approot:/${REMOTE_FILE}:/content`,headers={Authorization:`Bearer ${token}`};
-    let remote=[];const get=await fetch(url,{headers});if(get.ok){const data=await get.json();if(Array.isArray(data.readings))remote=data.readings;}else if(get.status!==404)throw Error(`OneDrive ${get.status}`);
-    if(!forceLocal){const merged=new Map(remote.map(r=>[r.id,r]));for(const r of readings)merged.set(r.id,r);readings=[...merged.values()].sort((a,b)=>a.date.localeCompare(b.date));saveLocal();}
-    const put=await fetch(url,{method:'PUT',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({version:1,updatedAt:new Date().toISOString(),readings})});if(!put.ok)throw Error(`OneDrive ${put.status}`);
-    setStatus('Sincronizado com OneDrive',true);render();
-  }
-  $('accountButton').addEventListener('click',async()=>{
-    if(!graphReady()){notify('A sincronização precisa ser configurada. Veja o README.');return;}
-    try{if(!msalApp)await initMicrosoft();if(!account){const result=await msalApp.loginPopup({scopes:['Files.ReadWrite.AppFolder']});account=result.account;msalApp.setActiveAccount(account);await syncCloud();}else{await msalApp.logoutPopup({account});account=null;setStatus('Somente neste dispositivo',false);$('accountButton').textContent='Conectar OneDrive';notify('Conta Microsoft desconectada.');return;}$('accountButton').textContent='Desconectar';notify('OneDrive conectado.');}
-    catch(e){console.error(e);setStatus('Falha na sincronização',false);notify('Não foi possível conectar ao OneDrive. Confira a configuração e tente novamente.');}
-  });
-  $('accountButton').textContent=graphReady()?'Conectar OneDrive':'Configurar OneDrive';
+  $('exportButton').addEventListener('click',()=>{if(!readings.length){notify('Adicione uma leitura antes de exportar.');return;}downloadCsv();});
+  $('openDataButton').addEventListener('click',()=>chooseFile(true));
+  $('createDataButton').addEventListener('click',()=>chooseFile(false));
   render();
   if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-  if(graphReady())initMicrosoft().then(()=>{if(account)$('accountButton').textContent='Desconectar';}).catch(e=>{console.error(e);setStatus('Falha na sincronização',false);});
+  restoreFileHandle();
 })();

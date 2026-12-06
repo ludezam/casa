@@ -18,7 +18,8 @@
       <div class="cloud-control">
         <span id="syncStatus" class="sync-status"><i></i> Somente neste dispositivo</span>
         <button id="themeButton" class="button button-outline theme-button" type="button" aria-label="Ativar modo escuro" title="Ativar modo escuro"><span id="themeIcon" aria-hidden="true">☾</span><span class="theme-label">Escuro</span></button>
-        <button id="accountButton" class="button button-outline" type="button">Conectar OneDrive</button>
+        <button id="openDataButton" class="button button-outline" type="button">Abrir arquivo</button>
+        <button id="createDataButton" class="button button-outline" type="button">Criar arquivo</button>
       </div>
     </header>
 
@@ -63,8 +64,6 @@
     <footer><span class="footer-mark">✳</span> Feito para acompanhar a energia da sua casa <span id="footerSync">· Os dados ficam neste dispositivo.</span></footer>
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="https://alcdn.msauth.net/browser/2.38.3/js/msal-browser.min.js" crossorigin="anonymous"></script>
-  <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
