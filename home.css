@@ -1,0 +1,38 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+
+:root{font-family:'DM Sans',sans-serif;color:#17251f;background:#fff;font-synthesis:none;text-rendering:optimizeLegibility;--green:#287b56;--muted:#79837d;--line:#e9ece7;--ink:#17251f}
+*{box-sizing:border-box}
+body{margin:0;background:#fff}
+.shell{max-width:1080px;margin:auto;padding:0 38px}
+.topbar{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #edf0ec}
+.brand{text-decoration:none;color:#173c2c;font-family:Manrope,sans-serif;font-weight:800;font-size:18px;letter-spacing:-.7px;display:flex;align-items:center;gap:9px}
+.brand-mark,.footer-mark{font-size:25px;color:#71a844}
+.brand-light{font-weight:500;color:#718079;margin-left:4px}
+.top-note,.eyebrow{font-size:10px;letter-spacing:1.5px;font-weight:700;color:#799087}
+.intro{padding:68px 0 34px}
+.intro .eyebrow{margin:0 0 10px}
+.intro h1{font:700 38px/1.2 Manrope,sans-serif;letter-spacing:-1.6px;margin:0;color:#203d2e}
+.period{color:#91b657}
+.subhead{color:#77837c;font-size:14px;margin:10px 0 0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.app-card{min-height:244px;border:1px solid;border-radius:14px;padding:25px;display:flex;align-items:flex-start;gap:18px;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
+.app-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px #17251f12}
+.app-card:focus-visible{outline:3px solid #7199d2;outline-offset:3px}
+.energy-card{background:#f2f7ed;border-color:#dfead5;color:#203d2e}
+.water-card{background:#eff7fc;border-color:#d8e9f3;color:#1c3d52}
+.card-icon{width:44px;height:44px;flex:0 0 44px;border-radius:11px;display:grid;place-items:center;font-size:25px;font-weight:700}
+.energy-icon{background:#e2efd7;color:#568644}
+.water-icon{background:#dceef8;color:#3280a9;font-size:23px}
+.water-icon svg{width:22px;height:22px;fill:currentColor}
+.card-content{display:flex;flex-direction:column;align-items:flex-start}
+.card-eyebrow{font-size:9px;letter-spacing:1.4px;font-weight:700;margin:3px 0 8px;color:#718079}
+.water-card .card-eyebrow{color:#5485a0}
+.card-title{font:700 22px/1.25 Manrope,sans-serif;letter-spacing:-.4px}
+.card-description{font-size:12px;line-height:1.65;color:#69776e;max-width:340px;margin-top:8px}
+.water-card .card-description{color:#627989}
+.card-action{font-size:11px;font-weight:700;margin-top:24px;color:#4e8146}
+.card-action span{font-size:16px;margin-left:5px}
+.water-card .card-action{color:#317ca3}
+footer{text-align:center;color:#9aa49d;font-size:10px;padding:34px 0 28px}
+.footer-mark{font-size:14px;vertical-align:-1px}
+@media(max-width:680px){.shell{padding:0 20px}.topbar{height:70px}.brand{font-size:16px}.brand-mark{font-size:22px}.top-note{font-size:8px;letter-spacing:1px}.intro{padding:49px 0 27px}.intro h1{font-size:31px}.subhead{font-size:12px;line-height:1.6;max-width:380px}.cards{grid-template-columns:1fr;gap:12px}.app-card{min-height:205px;padding:21px;gap:15px}.card-icon{width:39px;height:39px;flex-basis:39px;font-size:22px}.card-action{margin-top:17px}footer{padding-top:26px}}
