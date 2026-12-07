@@ -3,25 +3,27 @@
 :root{font-family:'DM Sans',sans-serif;color:#17251f;background:#fff;font-synthesis:none;text-rendering:optimizeLegibility;--green:#287b56;--muted:#79837d;--line:#e9ece7;--ink:#17251f}
 *{box-sizing:border-box}
 body{margin:0;background:#fff}
-.shell{max-width:1080px;margin:auto;padding:0 38px}
-.topbar{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #edf0ec}
+.shell{max-width:1080px;min-height:100svh;margin:auto;padding:0 38px;display:flex;flex-direction:column}
+.topbar{height:68px;flex:0 0 68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #edf0ec}
+.top-actions{display:flex;align-items:center;gap:14px}.install-button{border:1px solid #dce6dc;border-radius:7px;background:#fff;color:#42654b;padding:8px 11px;font:600 11px 'DM Sans',sans-serif;cursor:pointer}
 .brand{text-decoration:none;color:#173c2c;font-family:Manrope,sans-serif;font-weight:800;font-size:18px;letter-spacing:-.7px;display:flex;align-items:center;gap:9px}
 .brand-mark{width:26px;height:26px;display:inline-flex;color:#568644}
 .brand-mark svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .footer-mark{font-size:14px;color:#71a844}
 .brand-light{font-weight:500;color:#718079;margin-left:4px}
 .top-note,.eyebrow{font-size:10px;letter-spacing:1.5px;font-weight:700;color:#799087}
-.intro{padding:68px 0 34px}
+.intro{padding:34px 0 22px}
 .intro .eyebrow{margin:0 0 10px}
 .intro h1{font:700 38px/1.2 Manrope,sans-serif;letter-spacing:-1.6px;margin:0;color:#203d2e}
 .period{color:#91b657}
 .subhead{color:#77837c;font-size:14px;margin:10px 0 0}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.app-card{min-height:244px;border:1px solid;border-radius:14px;padding:25px;display:flex;align-items:flex-start;gap:18px;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.app-card{min-height:188px;border:1px solid;border-radius:14px;padding:20px;display:flex;align-items:flex-start;gap:15px;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
 .app-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px #17251f12}
 .app-card:focus-visible{outline:3px solid #7199d2;outline-offset:3px}
 .energy-card{background:#f2f7ed;border-color:#dfead5;color:#203d2e}
 .water-card{background:#eff7fc;border-color:#d8e9f3;color:#1c3d52}
+.bills-card{background:#fbf5eb;border-color:#efe3cc;color:#51402a}.bills-icon{background:#f4e8d1;color:#a47736}.bills-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .card-icon{width:44px;height:44px;flex:0 0 44px;border-radius:11px;display:grid;place-items:center;font-size:25px;font-weight:700}
 .energy-icon{background:#e2efd7;color:#568644}
 .water-icon{background:#dceef8;color:#3280a9;font-size:23px}
@@ -30,11 +32,13 @@ body{margin:0;background:#fff}
 .card-eyebrow{font-size:9px;letter-spacing:1.4px;font-weight:700;margin:3px 0 8px;color:#718079}
 .water-card .card-eyebrow{color:#5485a0}
 .card-title{font:700 22px/1.25 Manrope,sans-serif;letter-spacing:-.4px}
-.card-description{font-size:12px;line-height:1.65;color:#69776e;max-width:340px;margin-top:8px}
+.card-description{font-size:11px;line-height:1.5;color:#69776e;max-width:340px;margin-top:7px}
 .water-card .card-description{color:#627989}
-.card-action{font-size:11px;font-weight:700;margin-top:24px;color:#4e8146}
+.card-action{font-size:11px;font-weight:700;margin-top:15px;color:#4e8146}
 .card-action span{font-size:16px;margin-left:5px}
 .water-card .card-action{color:#317ca3}
-footer{text-align:center;color:#9aa49d;font-size:10px;padding:34px 0 28px}
+.bills-card .card-action{color:#9a7138}
+footer{text-align:center;color:#9aa49d;font-size:10px;padding:20px 0 14px;margin-top:auto}
 .footer-mark{vertical-align:-1px}
-@media(max-width:680px){.shell{padding:0 20px}.topbar{height:70px}.brand{font-size:16px}.brand-mark{width:23px;height:23px}.top-note{font-size:8px;letter-spacing:1px}.intro{padding:49px 0 27px}.intro h1{font-size:31px}.subhead{font-size:12px;line-height:1.6;max-width:380px}.cards{grid-template-columns:1fr;gap:12px}.app-card{min-height:205px;padding:21px;gap:15px}.card-icon{width:39px;height:39px;flex-basis:39px;font-size:22px}.card-action{margin-top:17px}footer{padding-top:26px}}
+@media(max-width:680px){.shell{padding:0 20px}.topbar{height:60px;flex-basis:60px}.brand{font-size:16px}.brand-mark{width:23px;height:23px}.top-note{display:none}.intro{padding:25px 0 17px}.intro .eyebrow{margin-bottom:6px}.intro h1{font-size:29px}.subhead{font-size:11px;line-height:1.5;max-width:380px;margin-top:5px}.cards{grid-template-columns:1fr;gap:9px}.app-card{min-height:112px;padding:13px 15px;gap:13px;border-radius:11px}.card-icon{width:35px;height:35px;flex-basis:35px;font-size:20px;border-radius:9px}.card-content{display:grid;grid-template-columns:1fr auto;align-content:start;width:100%;column-gap:8px}.card-eyebrow{grid-column:1/-1;margin:0 0 3px;font-size:8px}.card-title{font-size:17px}.card-description{grid-column:1;margin-top:3px;font-size:10px;line-height:1.35}.card-action{grid-column:2;grid-row:2/4;align-self:center;margin:0;font-size:10px;white-space:nowrap}.card-action span{font-size:14px}footer{padding:13px 0 7px}.install-button{font-size:10px;padding:7px 9px}}
+@media(max-height:720px) and (min-width:681px){.topbar{height:56px;flex-basis:56px}.intro{padding:22px 0 14px}.intro h1{font-size:32px}.app-card{min-height:150px;padding:16px}.card-action{margin-top:10px}footer{padding:12px 0}}

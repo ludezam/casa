@@ -1,0 +1,11 @@
+{
+  "name": "Casa em ordem",
+  "short_name": "Casa",
+  "description": "Acompanhe consumos e organize os gastos da sua casa.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [{ "src": "casa.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
