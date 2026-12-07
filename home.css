@@ -17,13 +17,14 @@ body{margin:0;background:#fff}
 .intro h1{font:700 38px/1.2 Manrope,sans-serif;letter-spacing:-1.6px;margin:0;color:#203d2e}
 .period{color:#91b657}
 .subhead{color:#77837c;font-size:14px;margin:10px 0 0}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.app-card{min-height:188px;border:1px solid;border-radius:14px;padding:20px;display:flex;align-items:flex-start;gap:15px;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.app-card{min-height:166px;border:1px solid;border-radius:14px;padding:20px;display:flex;align-items:flex-start;gap:15px;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
 .app-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px #17251f12}
 .app-card:focus-visible{outline:3px solid #7199d2;outline-offset:3px}
 .energy-card{background:#f2f7ed;border-color:#dfead5;color:#203d2e}
 .water-card{background:#eff7fc;border-color:#d8e9f3;color:#1c3d52}
 .bills-card{background:#fbf5eb;border-color:#efe3cc;color:#51402a}.bills-icon{background:#f4e8d1;color:#a47736}.bills-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.climate-card{background:#f5f2fa;border-color:#e5dff0;color:#3c3450}.climate-icon{background:#eae3f5;color:#78649d}.climate-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .card-icon{width:44px;height:44px;flex:0 0 44px;border-radius:11px;display:grid;place-items:center;font-size:25px;font-weight:700}
 .energy-icon{background:#e2efd7;color:#568644}
 .water-icon{background:#dceef8;color:#3280a9;font-size:23px}
@@ -38,7 +39,10 @@ body{margin:0;background:#fff}
 .card-action span{font-size:16px;margin-left:5px}
 .water-card .card-action{color:#317ca3}
 .bills-card .card-action{color:#9a7138}
+.climate-card .card-action{color:#78649d}
 footer{text-align:center;color:#9aa49d;font-size:10px;padding:20px 0 14px;margin-top:auto}
 .footer-mark{vertical-align:-1px}
-@media(max-width:680px){.shell{padding:0 20px}.topbar{height:60px;flex-basis:60px}.brand{font-size:16px}.brand-mark{width:23px;height:23px}.top-note{display:none}.intro{padding:25px 0 17px}.intro .eyebrow{margin-bottom:6px}.intro h1{font-size:29px}.subhead{font-size:11px;line-height:1.5;max-width:380px;margin-top:5px}.cards{grid-template-columns:1fr;gap:9px}.app-card{min-height:112px;padding:13px 15px;gap:13px;border-radius:11px}.card-icon{width:35px;height:35px;flex-basis:35px;font-size:20px;border-radius:9px}.card-content{display:grid;grid-template-columns:1fr auto;align-content:start;width:100%;column-gap:8px}.card-eyebrow{grid-column:1/-1;margin:0 0 3px;font-size:8px}.card-title{font-size:17px}.card-description{grid-column:1;margin-top:3px;font-size:10px;line-height:1.35}.card-action{grid-column:2;grid-row:2/4;align-self:center;margin:0;font-size:10px;white-space:nowrap}.card-action span{font-size:14px}footer{padding:13px 0 7px}.install-button{font-size:10px;padding:7px 9px}}
-@media(max-height:720px) and (min-width:681px){.topbar{height:56px;flex-basis:56px}.intro{padding:22px 0 14px}.intro h1{font-size:32px}.app-card{min-height:150px;padding:16px}.card-action{margin-top:10px}footer{padding:12px 0}}
+@media(max-width:680px){.shell{padding:0 20px}.topbar{height:60px;flex-basis:60px}.brand{font-size:16px}.brand-mark{width:23px;height:23px}.top-note{display:none}.intro{padding:20px 0 14px}.intro .eyebrow{margin-bottom:6px}.intro h1{font-size:29px}.subhead{font-size:11px;line-height:1.5;max-width:380px;margin-top:5px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.app-card{min-height:132px;padding:13px 12px;gap:9px;border-radius:11px}.card-icon{width:32px;height:32px;flex-basis:32px;font-size:18px;border-radius:9px}.card-content{display:flex;align-items:flex-start;width:100%;min-width:0}.card-eyebrow{margin:0 0 3px;font-size:7px;letter-spacing:1px}.card-title{font-size:16px}.card-description{margin-top:3px;font-size:9px;line-height:1.35}.card-action{margin:9px 0 0;font-size:9px;white-space:nowrap}.card-action span{font-size:13px}footer{padding:13px 0 7px}.install-button{font-size:10px;padding:7px 9px}}
+@media(max-width:420px){.cards{grid-template-columns:1fr;gap:7px}.app-card{min-height:82px;padding:9px 12px;gap:11px}.card-content{display:grid;grid-template-columns:1fr auto;column-gap:6px}.card-eyebrow{grid-column:1/-1}.card-title{font-size:15px}.card-description{grid-column:1;margin-top:2px;font-size:9px}.card-action{grid-column:2;grid-row:2/4;align-self:center;margin:0;font-size:9px}}
+@media(max-height:650px) and (max-width:420px){.intro{padding:13px 0 9px}.intro h1{font-size:25px}.subhead{font-size:10px}.app-card{min-height:75px;padding:7px 10px}.card-description{font-size:8px}footer{padding:8px 0 4px}}
+@media(max-height:720px) and (min-width:681px){.topbar{height:56px;flex-basis:56px}.intro{padding:22px 0 14px}.intro h1{font-size:32px}.app-card{min-height:138px;padding:16px}.card-action{margin-top:10px}footer{padding:12px 0}}

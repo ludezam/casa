@@ -1,5 +1,5 @@
-const CACHE = 'casa-home-v1';
-const FILES = ['./', './index.html', './home.css?v=4', './manifest.webmanifest', './casa.svg', './gastos/', './gastos/index.html', './gastos/styles.css', './gastos/app.js', './gastos/icon.svg', './gastos/manifest.webmanifest'];
+const CACHE = 'casa-home-v2';
+const FILES = ['./', './index.html', './home.css?v=5', './manifest.webmanifest', './casa.svg', './gastos/', './gastos/index.html', './gastos/styles.css', './gastos/app.js', './gastos/icon.svg', './gastos/manifest.webmanifest', './temperatura/', './temperatura/index.html', './temperatura/styles.css', './temperatura/app.js', './temperatura/icon.svg', './temperatura/manifest.webmanifest'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('casa-home-') && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', event => {

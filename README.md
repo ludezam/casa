@@ -7,6 +7,7 @@ Página inicial dos aplicativos pessoais para a casa: [abra o site](https://lude
 - [Energia](./energia/): registre as leituras do medidor e acompanhe o consumo semanal. No Windows, o app pode gravar em um CSV privado dentro da pasta sincronizada do OneDrive.
 - [Água](./agua/): registre as leituras do hidrômetro, acompanhe o consumo em m³ e veja a média diária em litros. No Windows, o app também pode gravar em um CSV privado dentro da pasta sincronizada do OneDrive.
 - [Gastos](./gastos/): organize faturas de energia e água, vencimentos, pagamentos e limite mensal. Os lançamentos ficam no armazenamento local do navegador e podem ser importados/exportados em CSV, inclusive em uma pasta sincronizada do OneDrive.
+- [Temperatura](./temperatura/): registre manualmente temperatura e umidade com data e hora, acompanhe a variação diária e veja o progresso de quatro medições por dia. Os registros podem ser exportados ou importados em CSV.
 
 Os dados de consumo ficam no navegador e no arquivo privado escolhido pelo usuário. Não coloque leituras pessoais neste repositório público.
 
