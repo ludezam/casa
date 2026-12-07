@@ -2,7 +2,7 @@
   const DATA_KEY='casa.gastos.contas.v1',BUDGET_KEY='casa.gastos.limite.v1';
   const $=id=>document.getElementById(id);
   const money=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(n)||0);
-  const monthNow=new Date().toISOString().slice(0,7);
+  const localDate=new Date(),monthNow=`${localDate.getFullYear()}-${String(localDate.getMonth()+1).padStart(2,'0')}`;
   let bills=readBills(),budget=Number(localStorage.getItem(BUDGET_KEY))||0;
   function readBills(){try{const d=JSON.parse(localStorage.getItem(DATA_KEY)||'[]');return Array.isArray(d)?d.filter(x=>x&&x.id&&x.reference&&x.service):[]}catch{return[]}}
   function persist(){localStorage.setItem(DATA_KEY,JSON.stringify(bills));}
@@ -34,4 +34,5 @@
   $('file-input').addEventListener('change',async event=>{const file=event.target.files?.[0];if(file)await importFile(file);event.target.value=''});
   async function importFile(file){try{const text=(await file.text()).replace(/^\ufeff/,'');const rows=parseCSV(text);if(!rows.length)throw Error('vazio');const head=rows[0].map(x=>x.trim().toLocaleLowerCase('pt-BR')),idx=name=>head.indexOf(name.toLocaleLowerCase('pt-BR'));const typeIndex=idx('Tipo'),serviceIndex=idx('Serviço'),refIndex=idx('Mês de referência');if(serviceIndex<0||refIndex<0)throw Error('formato');let added=0,importedBudget=null;for(const r of rows.slice(1)){if(r[typeIndex]?.toUpperCase()==='CONFIG'){const i=idx('Limite mensal');if(i>=0)importedBudget=numberFromCSV(r[i]);continue}if(typeIndex>=0&&r[typeIndex]?.toUpperCase()!=='CONTA')continue;const service=(r[serviceIndex]||'').trim();if(!['Energia','Água'].includes(service))continue;const reference=(r[refIndex]||'').trim();if(!/^\d{4}-\d{2}$/.test(reference))continue;const get=name=>{const i=idx(name);return i<0?'':r[i]||''};bills.push({id:crypto.randomUUID(),service,reference,amount:numberFromCSV(get('Valor da fatura')),paid:numberFromCSV(get('Valor pago')),due:get('Vencimento'),usage:get('Consumo faturado'),notes:get('Observação'),updatedAt:new Date().toISOString()});added++}if(importedBudget!==null){budget=importedBudget;localStorage.setItem(BUDGET_KEY,String(budget))}if(!added&&importedBudget===null)throw Error('sem-registros');persist();render();toast(`${added} ${added===1?'conta importada':'contas importadas'}.`)}catch{toast('CSV inválido ou sem contas reconhecidas.')}}
   makeMonths();render();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'});
 })();
