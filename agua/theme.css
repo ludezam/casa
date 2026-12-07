@@ -1,0 +1,37 @@
+/* Paleta alternativa: o layout e a hierarquia visual permanecem iguais. */
+body{transition:background-color .2s,color .2s}
+.theme-button{display:flex;align-items:center;gap:7px}
+.theme-button span:first-child{font-size:15px;line-height:1}
+body.dark{background:#151d19;color:#e6ede8;color-scheme:dark}
+body.dark .topbar{border-color:#2b3830}
+body.dark .brand{color:#dce9df}
+body.dark .brand-light{color:#9baea1}
+body.dark .sync-status{color:#9aaca0}
+body.dark .button-outline{background:#202a24;border-color:#39483e;color:#c4d5c8}
+body.dark .button-outline:hover{background:#29382e;border-color:#66816c}
+body.dark .subhead,body.dark .period-picker{color:#a3b1a8}
+body.dark .period-picker select{background:#202a24;border-color:#39483e;color:#d5e2d8}
+body.dark .stat-card,body.dark .panel{background:#1c2620;border-color:#303d34}
+body.dark .stat-primary{background:#174f69;border-color:#174f69}
+body.dark .stat-label{color:#a2b1a6}
+body.dark .stat-value{color:#dce9df}
+body.dark .stat-note,body.dark .chart-unit,body.dark .chart-footer,body.dark footer{color:#98a79d}
+body.dark .chart{border-color:#303d34}
+body.dark .chart svg line{stroke:#344239}
+body.dark .chart svg text{fill:#9aa99f}
+body.dark .field-label,body.dark td{color:#c0cec4}
+body.dark .field-label span,body.dark .field-hint,body.dark .input-wrap>span{color:#94a49a}
+body.dark .form-panel input{background:#151d19;border-color:#39483e;color:#e2ece5}
+body.dark .form-panel input::placeholder{color:#77877c}
+body.dark .form-panel input:focus{border-color:#73abc4;box-shadow:0 0 0 3px #203e4c}
+body.dark thead{background:#222d26}
+body.dark th{color:#9eaea3}
+body.dark td{border-color:#2a372e}
+body.dark .reading-main{color:#d2e2d6}
+body.dark .consumption-pill{background:#243e4c;color:#96cfe4}
+body.dark .empty-row td,body.dark .empty-chart{color:#89998e}
+body.dark .form-icon{background:#263f4c;color:#99cfe3}
+body.dark .text-button{color:#9fd4e8}
+body.dark .dialog-close{background:#26332b;color:#b8c8bc}
+body.dark .dialog-close:hover{background:#365361;color:#e2ece5}
+@media(max-width:760px){.theme-button{gap:0;padding:9px 10px}.theme-button .theme-label{display:none}}

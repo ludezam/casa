@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f2">
+  <meta name="description" content="Acompanhe as leituras do hidrômetro e o consumo de água da sua casa.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=1">
+  <link rel="stylesheet" href="theme.css?v=1">
+  <title>Água em Casa</title>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="../" aria-label="Voltar para Casa"><span class="brand-mark" aria-hidden="true">◉</span><span>água<span class="brand-light">em casa</span></span></a>
+      <div class="cloud-control">
+        <span id="syncStatus" class="sync-status"><i></i> Somente neste dispositivo</span>
+        <button id="themeButton" class="button button-outline theme-button" type="button" aria-label="Ativar modo escuro" title="Ativar modo escuro"><span id="themeIcon" aria-hidden="true">☾</span><span class="theme-label">Escuro</span></button>
+        <button id="openDataButton" class="button button-outline" type="button">Abrir arquivo</button>
+        <button id="createDataButton" class="button button-outline" type="button">Criar arquivo</button>
+      </div>
+    </header>
+
+    <section class="intro">
+      <div><p class="eyebrow">ACOMPANHE SEU CONSUMO</p><h1>Água da sua casa<span class="period">.</span></h1><p class="subhead">Registre o hidrômetro e acompanhe o consumo entre as leituras.</p></div>
+      <div class="period-picker"><label for="periodSelect">Período</label><select id="periodSelect"><option value="all">Todo o histórico</option><option value="90">Últimos 90 dias</option><option value="30">Últimos 30 dias</option></select></div>
+    </section>
+
+    <section class="stats" aria-label="Resumo de consumo">
+      <article class="stat-card stat-primary"><div class="stat-label">Consumo no período <span class="metric-icon">↗</span></div><div class="stat-value"><span id="periodConsumption">—</span><small>m³</small></div><div id="periodCaption" class="stat-note">Registre sua primeira leitura para começar</div></article>
+      <article class="stat-card"><div class="stat-label">Média semanal <span class="metric-icon">◷</span></div><div class="stat-value"><span id="weeklyAverage">—</span><small>m³</small></div><div class="stat-note">Com base nos intervalos registrados</div></article>
+      <article class="stat-card"><div class="stat-label">Média diária <span class="metric-icon">◴</span></div><div class="stat-value"><span id="dailyAverage">—</span><small>L/dia</small></div><div id="dailyAverageCaption" class="stat-note">Com base nas duas últimas leituras</div></article>
+      <article class="stat-card"><div class="stat-label">Última leitura <span class="metric-icon">⌁</span></div><div class="stat-value stat-date" id="lastReading">—</div><div class="stat-note" id="lastReadingNote">Ainda sem leituras</div></article>
+    </section>
+
+    <section class="content-grid"><article class="panel chart-panel">
+      <div class="panel-heading"><div><p class="eyebrow">VISÃO GERAL</p><h2>Consumo ao longo do tempo</h2></div><span class="chart-unit">m³ por semana</span></div>
+      <div id="chart" class="chart" role="img" aria-label="Gráfico do consumo semanal de água"><div class="empty-chart"><span>◉</span><p>Seu gráfico aparece aqui<br>depois da segunda leitura.</p></div></div>
+      <div class="chart-footer"><span><i class="legend-dot"></i> Consumo semanal</span><span id="chartRange"></span></div>
+    </article></section>
+
+    <button id="openReadingDialog" class="button button-primary floating-register" type="button"><span aria-hidden="true">＋</span> Registrar</button>
+    <dialog id="readingDialog" class="reading-dialog" aria-labelledby="readingDialogTitle"><article class="panel form-panel dialog-panel">
+      <div class="panel-heading"><div><p class="eyebrow">NOVA LEITURA</p><h2 id="readingDialogTitle">Registrar hidrômetro</h2></div><button id="closeReadingDialog" class="dialog-close" type="button" aria-label="Fechar janela">×</button></div>
+      <form id="readingForm">
+        <label class="field-label" for="readingDate">Data da leitura</label><input id="readingDate" name="date" type="date" required>
+        <label class="field-label" for="readingValue">Leitura acumulada <span>(m³)</span></label>
+        <div class="input-wrap"><input id="readingValue" name="value" type="number" inputmode="decimal" min="0" step="0.001" placeholder="Ex.: 123,456" required><span>m³</span></div>
+        <p class="field-hint">Informe a leitura em m³ como aparece no hidrômetro. Se houver casas decimais, inclua-as.</p>
+        <label class="field-label" for="readingNote">Observação <span>(opcional)</span></label><input id="readingNote" name="note" type="text" maxlength="120" placeholder="Ex.: leitura antes da viagem">
+        <button class="button button-primary button-full" type="submit">Salvar leitura <span>→</span></button><p id="formMessage" class="form-message" role="status"></p>
+      </form>
+    </article></dialog>
+
+    <section class="panel history-panel"><div class="panel-heading history-heading"><div><p class="eyebrow">REGISTROS</p><h2>Histórico de leituras</h2></div><button id="exportButton" class="text-button" type="button">Exportar CSV <span>↓</span></button></div>
+      <div class="table-scroll"><table><thead><tr><th>DATA</th><th>LEITURA DO HIDRÔMETRO</th><th>CONSUMO DESDE A ANTERIOR</th><th>OBSERVAÇÃO</th><th></th></tr></thead><tbody id="readingRows"><tr class="empty-row"><td colspan="5">Nenhuma leitura registrada ainda.</td></tr></tbody></table></div>
+    </section>
+    <footer><span class="footer-mark">◉</span> Acompanhe a água da sua casa <span id="footerSync">· Os dados ficam neste dispositivo.</span></footer>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
